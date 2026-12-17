@@ -1,0 +1,2022 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#7c3aed" />
+  <title>Haushalts-Helden</title>
+  <style>
+    :root {
+      --card: #ffffff;
+      --accent: #7c3aed;
+      --accent2: #10b981;
+      --accent3: #f59e0b;
+      --text: #1e1b4b;
+      --muted: #6b7280;
+      --danger: #ef4444;
+      --radius: 20px;
+      --touch: 52px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --shadow: 0 8px 24px rgba(124, 58, 237, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; overscroll-behavior: none; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(165deg, #fef3c7 0%, #e0e7ff 45%, #fce7f3 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100%;
+      padding: 14px 14px calc(88px + var(--safe-bottom));
+      line-height: 1.45;
+      font-size: 16px;
+    }
+    .container { max-width: 640px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 18px; padding: 10px 0 4px; }
+    header h1 { font-size: clamp(1.7rem, 7vw, 2.4rem); color: var(--accent); margin-bottom: 4px; }
+    header p { color: var(--muted); font-size: 1rem; font-weight: 600; }
+    .hero-emoji { font-size: 2.8rem; display: block; margin-bottom: 4px; animation: bounce 2s ease infinite; }
+    @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+
+    .tabs {
+      position: fixed; bottom: 0; left: 0; right: 0; display: flex;
+      background: #fff; border-top: 3px solid #ede9fe;
+      padding: 6px 2px calc(8px + var(--safe-bottom)); z-index: 50;
+      justify-content: space-around; box-shadow: 0 -4px 20px rgba(124,58,237,0.08);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      flex: 1; background: transparent; border: none; color: var(--muted);
+      padding: 6px 1px; border-radius: 14px; cursor: pointer; font-size: 0.58rem;
+      font-weight: 700; display: flex; flex-direction: column; align-items: center;
+      gap: 2px; min-height: var(--touch); max-width: 68px; line-height: 1.1;
+      user-select: none; -webkit-user-select: none;
+    }
+    .tab-btn .icon { font-size: 1.3rem; line-height: 1; }
+    .tab-btn.active { color: var(--accent); background: #ede9fe; }
+
+    .panel { display: none; }
+    .panel.active { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+    .card {
+      background: var(--card); border-radius: var(--radius); padding: 18px;
+      margin-bottom: 14px; box-shadow: var(--shadow); border: 2px solid #ede9fe;
+    }
+    .card h2 { font-size: 1.15rem; margin-bottom: 14px; color: var(--accent); }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; font-weight: 700; }
+    input, select, button.action {
+      width: 100%; min-height: var(--touch); padding: 12px 16px; border-radius: 16px;
+      border: 2px solid #e0e7ff; background: #f8fafc; color: var(--text);
+      font-size: 16px; margin-bottom: 12px; appearance: none; -webkit-appearance: none; font-weight: 600;
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath fill='%237c3aed' d='M1 1l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 4px rgba(124,58,237,0.15); }
+    button.action {
+      background: linear-gradient(135deg, #7c3aed, #a78bfa); color: #fff; font-weight: 800;
+      border: none; cursor: pointer; font-size: 1.05rem; margin-bottom: 0;
+      box-shadow: 0 4px 14px rgba(124,58,237,0.35);
+    }
+    button.action:active { transform: scale(0.97); }
+    button.secondary { background: #e0e7ff; color: var(--accent); box-shadow: none; }
+    button.danger { background: linear-gradient(135deg, #f87171, #ef4444); color: white; box-shadow: 0 4px 12px rgba(239,68,68,0.3); }
+    button.small { width: auto; min-height: 42px; padding: 8px 16px; font-size: 0.9rem; margin: 0; border-radius: 12px; }
+
+    .member-list, .task-list, .log-list { list-style: none; }
+    .member-item, .task-item, .log-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px; background: #f8fafc; border-radius: 16px; margin-bottom: 10px;
+      gap: 10px; min-height: var(--touch); border: 2px solid #f1f5f9;
+    }
+    .member-item .info, .task-item .info { flex: 1; min-width: 0; }
+    .member-item .name { font-weight: 800; font-size: 1.05rem; }
+    .points-badge {
+      background: linear-gradient(135deg, #7c3aed, #ec4899); color: #fff; font-weight: 800;
+      padding: 8px 14px; border-radius: 999px; font-size: 0.95rem; min-width: 58px; text-align: center; flex-shrink: 0;
+    }
+    .rank { font-size: 1.5rem; width: 40px; text-align: center; flex-shrink: 0; }
+    .streak { font-size: 0.8rem; color: var(--accent3); margin-top: 2px; font-weight: 700; }
+    .task-points { background: #d1fae5; color: #065f46; font-weight: 800; padding: 6px 12px; border-radius: 12px; font-size: 0.9rem; flex-shrink: 0; }
+    .empty { text-align: center; color: var(--muted); padding: 32px 12px; font-weight: 600; }
+    .empty .big { font-size: 2.5rem; display: block; margin-bottom: 8px; }
+    .bonus-banner {
+      background: linear-gradient(135deg, #d1fae5, #a7f3d0); border: 2px solid #6ee7b7;
+      border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; font-weight: 800;
+      font-size: 0.95rem; color: #065f46; text-align: center;
+    }
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat-box {
+      background: #fff; border-radius: 18px; padding: 16px 10px; text-align: center;
+      box-shadow: var(--shadow); border: 2px solid #ede9fe;
+    }
+    .stat-box .value { font-size: 1.7rem; font-weight: 900; color: var(--accent); }
+    .stat-box .label { font-size: 0.8rem; color: var(--muted); margin-top: 2px; font-weight: 700; }
+    .form-row { display: flex; flex-direction: column; }
+    .log-item { font-size: 0.95rem; font-weight: 600; }
+    .log-item .time { font-size: 0.75rem; color: var(--muted); font-weight: 600; }
+    .toast {
+      position: fixed; bottom: calc(80px + var(--safe-bottom)); left: 50%;
+      transform: translateX(-50%) translateY(120px); background: linear-gradient(135deg, #10b981, #34d399);
+      color: #fff; padding: 16px 22px; border-radius: 18px; font-weight: 800;
+      box-shadow: 0 8px 30px rgba(16,185,129,0.4); transition: transform 0.3s ease;
+      z-index: 100; max-width: calc(100% - 32px); text-align: center; font-size: 1rem;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .footer-note { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 16px; font-weight: 600; }
+    .btn-group { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+    .btn-group .action { flex: 1; min-width: 120px; }
+    .sync-info {
+      background: #f5f3ff; border-radius: 16px; padding: 16px; margin-bottom: 14px;
+      font-size: 0.95rem; color: var(--muted); line-height: 1.55; font-weight: 600; border: 2px solid #ede9fe;
+    }
+    .rule-card { background: #f8fafc; border-radius: 16px; padding: 14px; border: 2px solid #f1f5f9; }
+    .rule-card strong { display: block; margin-bottom: 4px; font-size: 1.05rem; }
+
+    /* ===== GAMES ===== */
+    .game-menu { display: grid; gap: 12px; }
+    .game-card {
+      background: linear-gradient(135deg, #f5f3ff, #ede9fe);
+      border: 2px solid #c4b5fd; border-radius: 18px; padding: 18px;
+      cursor: pointer; text-align: center; transition: transform 0.15s;
+    }
+    .game-card:active { transform: scale(0.97); }
+    .game-card .g-icon { font-size: 2.4rem; display: block; margin-bottom: 6px; }
+    .game-card .g-title { font-weight: 800; font-size: 1.1rem; color: var(--accent); }
+    .game-card .g-desc { font-size: 0.85rem; color: var(--muted); font-weight: 600; margin-top: 4px; }
+
+    .game-screen { display: none; }
+    .game-screen.active { display: block; }
+    .game-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 14px; gap: 10px;
+    }
+    .game-header h3 { color: var(--accent); font-size: 1.1rem; flex: 1; }
+    .game-status { text-align: center; font-weight: 800; margin-bottom: 12px; min-height: 28px; color: var(--accent); }
+
+    /* Memory */
+    .memory-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .mem-card {
+      aspect-ratio: 1; border-radius: 14px; background: linear-gradient(135deg, #7c3aed, #a78bfa);
+      display: flex; align-items: center; justify-content: center; font-size: 1.8rem;
+      cursor: pointer; border: 3px solid #c4b5fd; user-select: none;
+      transition: transform 0.15s, background 0.2s;
+      box-shadow: 0 4px 10px rgba(124,58,237,0.2);
+    }
+    .mem-card:active { transform: scale(0.95); }
+    .mem-card.flipped, .mem-card.matched {
+      background: #fff; border-color: #a78bfa;
+    }
+    .mem-card.matched { opacity: 0.7; border-color: #6ee7b7; background: #ecfdf5; }
+
+    /* Puzzle */
+    .puzzle-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      max-width: 320px; margin: 0 auto;
+    }
+    .puzzle-tile {
+      aspect-ratio: 1; border-radius: 14px; background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; font-weight: 900; cursor: pointer;
+      border: 3px solid #c4b5fd; color: var(--accent);
+      box-shadow: 0 3px 8px rgba(124,58,237,0.15);
+      user-select: none;
+    }
+    .puzzle-tile.empty { background: #ede9fe; border-style: dashed; border-color: #c4b5fd; box-shadow: none; cursor: default; }
+    .puzzle-tile:active:not(.empty) { transform: scale(0.95); }
+
+    /* Find hero */
+    .find-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .find-cell {
+      aspect-ratio: 1; border-radius: 14px; background: #fff;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; cursor: pointer; border: 3px solid #f1f5f9;
+      user-select: none; transition: transform 0.1s;
+    }
+    .find-cell:active { transform: scale(0.92); }
+    .find-cell.wrong { animation: shake 0.3s; border-color: #fca5a5; background: #fef2f2; }
+    .find-cell.correct { border-color: #6ee7b7; background: #ecfdf5; animation: pop 0.4s; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }
+    @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.15)} 100%{transform:scale(1)} }
+
+    .reward-box {
+      margin-top: 14px; padding: 14px; background: #fef3c7; border-radius: 16px;
+      border: 2px solid #fcd34d; text-align: center; display: none;
+    }
+    .reward-box.show { display: block; }
+    .reward-box p { font-weight: 700; margin-bottom: 10px; color: #92400e; }
+
+    @media (min-width: 700px) {
+      body { padding: 24px 24px 40px; }
+      .tabs {
+        position: static; background: transparent; border: none; box-shadow: none;
+        padding: 0; margin-bottom: 22px; gap: 8px; flex-wrap: wrap; justify-content: center; overflow: visible;
+      }
+      .tab-btn {
+        flex: none; flex-direction: row; gap: 6px; padding: 12px 14px; border-radius: 999px;
+        background: #fff; font-size: 0.85rem; max-width: none; min-height: 48px;
+        border: 2px solid #ede9fe; box-shadow: var(--shadow);
+      }
+      .tab-btn .icon { font-size: 1.05rem; }
+      .tab-btn.active { background: linear-gradient(135deg, #7c3aed, #a78bfa); color: #fff; border-color: transparent; }
+      .stats-row { grid-template-columns: repeat(4, 1fr); }
+      .form-row { flex-direction: row; gap: 12px; align-items: flex-end; }
+      .form-row > div { flex: 1; }
+      .toast { bottom: 28px; }
+      .memory-grid { gap: 12px; }
+      .mem-card { font-size: 2.2rem; }
+    }
+
+    /* PIN Lock */
+    #lockScreen {
+      position: fixed; inset: 0; z-index: 1000;
+      background: linear-gradient(165deg, #fef3c7 0%, #e0e7ff 45%, #fce7f3 100%);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    #lockScreen.hidden { display: none; }
+    .lock-box {
+      background: #fff; border-radius: 24px; padding: 32px 24px; max-width: 360px; width: 100%;
+      text-align: center; border: 3px solid #ede9fe; box-shadow: 0 12px 40px rgba(124,58,237,0.15);
+    }
+    .lock-box h2 { color: var(--accent); margin-bottom: 8px; font-size: 1.4rem; }
+    .lock-box p { color: var(--muted); font-weight: 600; margin-bottom: 16px; font-size: 0.95rem; }
+    .lock-box input {
+      text-align: center; letter-spacing: 6px; font-size: 1.4rem; font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .app-locked { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="lockScreen" class="hidden">
+    <div class="lock-box">
+      <div style="font-size:2.5rem;margin-bottom:8px;">🔐</div>
+      <h2>Haushalts-Helden</h2>
+      <p id="lockMessage">PIN eingeben</p>
+      <input type="password" id="pinInput" placeholder="••••" maxlength="8" autocomplete="off" inputmode="numeric" />
+      <button class="action" id="pinSubmitBtn" onclick="handlePinSubmit()">Entsperren</button>
+      <p id="lockHint" style="font-size:0.8rem;color:var(--muted);margin-top:10px;font-weight:600;"></p>
+    </div>
+  </div>
+  <div class="container" id="appContent">
+    <header>
+      <span class="hero-emoji">🦸</span>
+      <h1>Haushalts-Helden</h1>
+      <p>Gemeinsam stark im Haushalt!</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="dashboard"><span class="icon">🏆</span>Rangliste</button>
+      <button class="tab-btn" data-tab="erfassen"><span class="icon">⭐</span>Erledigen</button>
+      <button class="tab-btn" data-tab="spiele"><span class="icon">🎮</span>Spiele</button>
+      <button class="tab-btn" data-tab="mitglieder"><span class="icon">👨‍👩‍👧‍👦</span>Familie</button>
+      <button class="tab-btn" data-tab="aufgaben"><span class="icon">📝</span>Aufgaben</button>
+      <button class="tab-btn" data-tab="verlauf"><span class="icon">📜</span>Verlauf</button>
+      <button class="tab-btn" data-tab="sync"><span class="icon">🔄</span>Sync</button>
+      <button class="tab-btn" data-tab="boni"><span class="icon">🎁</span>Regeln</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" class="panel active">
+      <div class="stats-row" id="statsRow"></div>
+      <div id="teamBonusBanner" class="bonus-banner" style="display:none;">
+        🎉 Team-Bonus! Alle waren heute aktiv → +5 Punkte für alle!
+      </div>
+      <div class="card">
+        <h2>🏆 Haushalt-Rangliste</h2>
+        <p style="font-size:0.8rem;color:var(--muted);font-weight:600;margin-bottom:10px;">Punkte aus Aufgaben</p>
+        <ul class="member-list" id="leaderboard"></ul>
+      </div>
+      <div class="card">
+        <h2>🎮 Spiele-Rangliste</h2>
+        <p style="font-size:0.8rem;color:var(--muted);font-weight:600;margin-bottom:10px;">Punkte nur aus Minispielen</p>
+        <ul class="member-list" id="dashboardGameBoard"></ul>
+      </div>
+      <div class="card">
+        <h2>🏅 Highscores</h2>
+        <p style="font-size:0.8rem;color:var(--muted);font-weight:600;margin-bottom:10px;">Beste Einzelleistungen</p>
+        <ul class="member-list" id="dashboardHighscores"></ul>
+      </div>
+    </div>
+
+    <!-- ERFASSEN -->
+    <div id="erfassen" class="panel">
+      <div class="card">
+        <h2>⭐ Aufgabe erledigt!</h2>
+        <div class="form-row">
+          <div>
+            <label>Wer war der Held?</label>
+            <select id="selectMember"></select>
+          </div>
+          <div>
+            <label>Was wurde gemacht?</label>
+            <select id="selectTask"></select>
+          </div>
+        </div>
+        <button class="action" onclick="completeTask()">✨ Punkte holen!</button>
+      </div>
+    </div>
+
+    <!-- SPIELE -->
+    <div id="spiele" class="panel">
+      <div class="card" id="gameMenu">
+        <h2>🎮 Superhelden-Spiele</h2>
+        <div class="btn-group" style="margin-bottom:12px;">
+          <button class="action secondary small" id="soundToggleBtn" onclick="toggleSound()">🔊 Sound an</button>
+          <button class="action secondary small" id="musicToggleBtn" onclick="toggleBgm()">🎵 Musik aus</button>
+        </div>
+        <div class="game-menu">
+          <div class="game-card" onclick="startMemory()">
+            <span class="g-icon">🃏</span>
+            <div class="g-title">Helden-Memory</div>
+            <div class="g-desc">Finde die gleichen Paare!</div>
+          </div>
+          <div class="game-card" onclick="startPuzzle()">
+            <span class="g-icon">🧩</span>
+            <div class="g-title">Helden-Puzzle</div>
+            <div class="g-desc">Schiebe die Kacheln in die richtige Reihenfolge</div>
+          </div>
+          <div class="game-card" onclick="startFind()">
+            <span class="g-icon">🔍</span>
+            <div class="g-title">Finde den Superhelden</div>
+            <div class="g-desc">Wo versteckt sich der Held?</div>
+          </div>
+          <div class="game-card" onclick="startReact()">
+            <span class="g-icon">⚡</span>
+            <div class="g-title">Blitz-Reaktion</div>
+            <div class="g-desc">Tippe so schnell du kannst auf den Helden!</div>
+          </div>
+          <div class="game-card" onclick="startSimon()">
+            <span class="g-icon">🌈</span>
+            <div class="g-title">Merke die Reihenfolge</div>
+            <div class="g-desc">Wiederhole die leuchtende Helden-Folge</div>
+          </div>
+          <div class="game-card" onclick="startStars()">
+            <span class="g-icon">⭐</span>
+            <div class="g-title">Sternenregen</div>
+            <div class="g-desc">Fange so viele Sterne wie möglich!</div>
+          </div>
+          <div class="game-card" onclick="startTap()">
+            <span class="g-icon">👊</span>
+            <div class="g-title">Power-Tap</div>
+            <div class="g-desc">Tippe 10 Sekunden so oft du kannst</div>
+          </div>
+        </div>
+        <div style="margin-top:18px;">
+          <h2 style="font-size:1.05rem; color:var(--accent); margin-bottom:10px;">🪙 Credit-Shop</h2>
+          <p style="font-size:0.8rem; color:var(--muted); font-weight:600; margin-bottom:10px;">
+            Haushaltsaufgaben bringen Credits. Löse sie hier für Joker & Multiplikatoren ein!
+          </p>
+          <label>Für welchen Helden einkaufen?</label>
+          <select id="shopMember"></select>
+          <div id="shopCredits" style="text-align:center; font-weight:800; color:var(--accent); margin:8px 0 12px;">Credits: 0</div>
+          <div style="display:grid; gap:10px;">
+            <div class="rule-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <div><strong>🃏 Memory-Joker</strong><br><span style="font-size:0.8rem;color:var(--muted);font-weight:600;">1 Paar wird automatisch aufgedeckt</span></div>
+              <button class="action small" onclick="buyBoost('joker',2)">2 🪙</button>
+            </div>
+            <div class="rule-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <div><strong>🌟 Doppel-Punkte</strong><br><span style="font-size:0.8rem;color:var(--muted);font-weight:600;">Nächster Spiel-Sieg zählt doppelt</span></div>
+              <button class="action small" onclick="buyBoost('double',3)">3 🪙</button>
+            </div>
+            <div class="rule-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <div><strong>⚡ Reaktions-Boost</strong><br><span style="font-size:0.8rem;color:var(--muted);font-weight:600;">Held bleibt länger sichtbar</span></div>
+              <button class="action small" onclick="buyBoost('reactBoost',2)">2 🪙</button>
+            </div>
+            <div class="rule-card" style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+              <div><strong>🔍 Hinweis</strong><br><span style="font-size:0.8rem;color:var(--muted);font-weight:600;">Kurz den Helden markieren (Finde-Spiel)</span></div>
+              <button class="action small" onclick="buyBoost('hint',1)">1 🪙</button>
+            </div>
+          </div>
+          <div id="shopInventory" style="margin-top:12px; font-size:0.9rem; font-weight:700; color:var(--muted);"></div>
+        </div>
+        <div style="margin-top:18px;">
+          <h2 style="font-size:1.05rem; color:var(--accent); margin-bottom:10px;">🎮 Spiele-Rangliste</h2>
+          <p style="font-size:0.8rem; color:var(--muted); font-weight:600; margin-bottom:10px;">Eigene Punkte nur für Minispiele – unabhängig vom Haushalt</p>
+          <ul class="member-list" id="gameLeaderboard"></ul>
+        </div>
+        <div style="margin-top:18px;">
+          <h2 style="font-size:1.05rem; color:var(--accent); margin-bottom:10px;">🏅 Highscores</h2>
+          <p style="font-size:0.8rem; color:var(--muted); font-weight:600; margin-bottom:10px;">Beste Einzelleistungen in den Minispielen</p>
+          <ul class="member-list" id="highscoreList"></ul>
+        </div>
+      </div>
+
+      <!-- Memory Screen -->
+      <div class="card game-screen" id="memoryScreen">
+        <div class="game-header">
+          <button class="action secondary small" onclick="backToGameMenu()">← Zurück</button>
+          <h3>🃏 Helden-Memory</h3>
+          <button class="action secondary small" onclick="startMemory()">Neu</button>
+        </div>
+        <div class="game-status" id="memoryStatus">Finde alle Paare!</div>
+        <div style="text-align:center; margin-bottom:10px;">
+          <button class="action secondary small" id="useJokerBtn" onclick="useMemoryJoker()">🃏 Joker einsetzen</button>
+        </div>
+        <div class="memory-grid" id="memoryGrid"></div>
+        <div class="reward-box" id="memoryReward">
+          <p>🎉 Geschafft! +3 Spiele-Punkte</p>
+          <select id="memoryRewardMember"></select>
+          <button class="action" onclick="claimReward('memory')">Spiele-Punkte gutschreiben</button>
+        </div>
+      </div>
+
+      <!-- Puzzle Screen -->
+      <div class="card game-screen" id="puzzleScreen">
+        <div class="game-header">
+          <button class="action secondary small" onclick="backToGameMenu()">← Zurück</button>
+          <h3>🧩 Helden-Puzzle</h3>
+          <button class="action secondary small" onclick="startPuzzle()">Neu</button>
+        </div>
+        <div class="game-status" id="puzzleStatus">Bringe 🦸 an Position 1!</div>
+        <div class="puzzle-grid" id="puzzleGrid"></div>
+        <div class="reward-box" id="puzzleReward">
+          <p>🎉 Puzzle gelöst! +3 Spiele-Punkte</p>
+          <select id="puzzleRewardMember"></select>
+          <button class="action" onclick="claimReward('puzzle')">Spiele-Punkte gutschreiben</button>
+        </div>
+      </div>
+
+      <!-- Find Screen -->
+      <div class="card game-screen" id="findScreen">
+        <div class="game-header">
+          <button class="action secondary small" onclick="backToGameMenu()">← Zurück</button>
+          <h3>🔍 Finde den Helden</h3>
+          <button class="action secondary small" onclick="startFind()">Neu</button>
+        </div>
+        <div class="game-status" id="findStatus">Tippe auf den Superhelden! 🦸</div>
+        <div style="text-align:center; margin-bottom:10px;">
+          <button class="action secondary small" id="useHintBtn" onclick="useFindHint()">🔍 Hinweis nutzen</button>
+        </div>
+        <div class="find-grid" id="findGrid"></div>
+        <div class="reward-box" id="findReward">
+          <p>🎉 Gefunden! +2 Spiele-Punkte</p>
+          <select id="findRewardMember"></select>
+          <button class="action" onclick="claimReward('find')">Spiele-Punkte gutschreiben</button>
+        </div>
+      </div>
+
+      <div class="card game-screen" id="reactScreen">
+        <div class="game-header">
+          <button class="action secondary small" onclick="backToGameMenu()">← Zurück</button>
+          <h3>⚡ Blitz-Reaktion</h3>
+          <button class="action secondary small" onclick="startReact()">Neu</button>
+        </div>
+        <div class="game-status" id="reactStatus">Warte auf den Helden…</div>
+        <div id="reactArena" style="position:relative; height:280px; background:#f5f3ff; border-radius:18px; border:3px dashed #c4b5fd; overflow:hidden; touch-action:manipulation;">
+          <div id="reactHero" style="display:none; position:absolute; font-size:3rem; cursor:pointer; user-select:none; line-height:1;">🦸</div>
+        </div>
+        <div style="text-align:center; margin-top:12px; font-weight:800; color:var(--accent);" id="reactScore">Treffer: 0 / 8</div>
+        <div class="reward-box" id="reactReward">
+          <p>🎉 Super Reflexe! +4 Spiele-Punkte</p>
+          <select id="reactRewardMember"></select>
+          <button class="action" onclick="claimReward('react')">Spiele-Punkte gutschreiben</button>
+        </div>
+      </div>
+
+      <div class="card game-screen" id="simonScreen">
+        <div class="game-header">
+          <button class="action secondary small" onclick="backToGameMenu()">← Zurück</button>
+          <h3>🌈 Merke die Reihenfolge</h3>
+          <button class="action secondary small" onclick="startSimon()">Neu</button>
+        </div>
+        <div class="game-status" id="simonStatus">Schau zu und wiederhole!</div>
+        <div id="simonGrid" style="display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:280px; margin:0 auto;">
+          <button class="simon-btn" data-i="0" style="aspect-ratio:1; border-radius:20px; border:4px solid #c4b5fd; font-size:2.5rem; background:#ede9fe; cursor:pointer;">🦸</button>
+          <button class="simon-btn" data-i="1" style="aspect-ratio:1; border-radius:20px; border:4px solid #fcd34d; font-size:2.5rem; background:#fef3c7; cursor:pointer;">⚡</button>
+          <button class="simon-btn" data-i="2" style="aspect-ratio:1; border-radius:20px; border:4px solid #6ee7b7; font-size:2.5rem; background:#d1fae5; cursor:pointer;">🛡️</button>
+          <button class="simon-btn" data-i="3" style="aspect-ratio:1; border-radius:20px; border:4px solid #f9a8d4; font-size:2.5rem; background:#fce7f3; cursor:pointer;">🌟</button>
+        </div>
+        <div style="text-align:center; margin-top:12px; font-weight:800; color:var(--accent);" id="simonLevel">Level 1</div>
+        <div class="reward-box" id="simonReward">
+          <p>🎉 Tolles Gedächtnis! +5 Spiele-Punkte</p>
+          <select id="simonRewardMember"></select>
+          <button class="action" onclick="claimReward('simon')">Spiele-Punkte gutschreiben</button>
+        </div>
+      </div>
+
+      <!-- Sternenregen -->
+      <div class="card game-screen" id="starsScreen">
+        <div class="game-header">
+          <button class="action secondary small" onclick="backToGameMenu()">← Zurück</button>
+          <h3>⭐ Sternenregen</h3>
+          <button class="action secondary small" onclick="startStars()">Neu</button>
+        </div>
+        <div class="game-status" id="starsStatus">Fange die Sterne!</div>
+        <div id="starsArena" style="position:relative; height:300px; background:linear-gradient(180deg,#1e1b4b,#312e81); border-radius:18px; overflow:hidden; touch-action:manipulation;">
+        </div>
+        <div style="text-align:center; margin-top:12px; font-weight:800; color:var(--accent);" id="starsScore">Sterne: 0 · Zeit: 20s</div>
+        <div class="reward-box" id="starsReward">
+          <p id="starsRewardText">🎉 Toll gefangen! +3 Spiele-Punkte</p>
+          <select id="starsRewardMember"></select>
+          <button class="action" onclick="claimReward('stars')">Spiele-Punkte gutschreiben</button>
+        </div>
+      </div>
+
+      <!-- Power-Tap -->
+      <div class="card game-screen" id="tapScreen">
+        <div class="game-header">
+          <button class="action secondary small" onclick="backToGameMenu()">← Zurück</button>
+          <h3>👊 Power-Tap</h3>
+          <button class="action secondary small" onclick="startTap()">Neu</button>
+        </div>
+        <div class="game-status" id="tapStatus">Tippe so schnell du kannst!</div>
+        <button id="tapButton" onclick="doTap()" style="width:100%; height:180px; border-radius:24px; border:4px solid #c4b5fd; background:linear-gradient(135deg,#7c3aed,#a78bfa); color:#fff; font-size:3rem; font-weight:900; cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:manipulation;">
+          🦸 TAP!
+        </button>
+        <div style="text-align:center; margin-top:12px; font-weight:800; color:var(--accent);" id="tapScore">Taps: 0 · Zeit: 10s</div>
+        <div class="reward-box" id="tapReward">
+          <p id="tapRewardText">🎉 Power pur! +3 Spiele-Punkte</p>
+          <select id="tapRewardMember"></select>
+          <button class="action" onclick="claimReward('tap')">Spiele-Punkte gutschreiben</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MITGLIEDER -->
+    <div id="mitglieder" class="panel">
+      <div class="card">
+        <h2>👨‍👩‍👧‍👦 Unsere Helden</h2>
+        <label>Neuen Helden hinzufügen</label>
+        <input type="text" id="newMemberName" placeholder="z. B. Lena" maxlength="20" />
+        <button class="action" onclick="addMember()" style="margin-bottom:14px;">➕ Hinzufügen</button>
+        <ul class="member-list" id="memberList"></ul>
+      </div>
+    </div>
+
+    <!-- AUFGABEN -->
+    <div id="aufgaben" class="panel">
+      <div class="card">
+        <h2>📝 Aufgaben-Liste</h2>
+        <label>Neue Aufgabe</label>
+        <input type="text" id="newTaskName" placeholder="z. B. Spielzeug aufräumen" maxlength="40" />
+        <label>Punkte (je schwieriger, desto mehr!)</label>
+        <input type="number" id="newTaskPoints" value="10" min="1" max="100" inputmode="numeric" />
+        <button class="action" onclick="addTask()" style="margin-bottom:14px;">➕ Aufgabe speichern</button>
+        <ul class="task-list" id="taskList"></ul>
+      </div>
+    </div>
+
+    <!-- VERLAUF -->
+    <div id="verlauf" class="panel">
+      <div class="card">
+        <h2>📜 Was passiert ist</h2>
+        <ul class="log-list" id="logList"></ul>
+        <div class="btn-group">
+          <button class="action secondary small" onclick="clearLog()">Verlauf leeren</button>
+          <button class="action danger small" onclick="resetAll()">Alles neu starten</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SYNC -->
+    <div id="sync" class="panel">
+      <div class="card">
+        <h2>🔐 PIN-Schutz</h2>
+        <div class="sync-info" id="pinStatusText">Kein PIN gesetzt – die App ist offen.</div>
+        <div id="pinSetupBox">
+          <label>Neuen PIN setzen (4–8 Ziffern)</label>
+          <input type="password" id="newPin" placeholder="z. B. 4821" maxlength="8" inputmode="numeric" />
+          <label>PIN wiederholen</label>
+          <input type="password" id="newPinConfirm" placeholder="PIN wiederholen" maxlength="8" inputmode="numeric" />
+          <button class="action" onclick="setPin()">PIN speichern</button>
+        </div>
+        <div id="pinRemoveBox" style="display:none;margin-top:10px;">
+          <button class="action danger" onclick="removePin()">PIN entfernen</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>🔄 Auf anderes Gerät bringen</h2>
+        <div class="sync-info">
+          1. Hier auf <strong>Exportieren</strong> tippen<br>
+          2. Datei speichern / teilen<br>
+          3. Auf dem anderen Gerät <strong>Importieren</strong><br><br>
+          Dann haben alle denselben Punktestand! 🦸
+        </div>
+        <div class="btn-group">
+          <button class="action" onclick="exportData()">⬇️ Exportieren</button>
+          <button class="action secondary" onclick="document.getElementById('importFile').click()">⬆️ Importieren</button>
+          <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importData(event)" />
+        </div>
+      </div>
+    </div>
+
+    <!-- BONI -->
+    <div id="boni" class="panel">
+      <div class="card">
+        <h2>🎁 So funktioniert's</h2>
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="rule-card">
+            <strong style="color:#10b981;">🔥 Streak-Bonus</strong>
+            Mehrere Tage hintereinander mitmachen → ab 3 Tagen +2, ab 5 Tagen +5 Extra-Punkte!
+          </div>
+          <div class="rule-card">
+            <strong style="color:#7c3aed;">👥 Team-Bonus</strong>
+            Wenn alle Helden an einem Tag etwas erledigt haben → jeder bekommt +5 Punkte!
+          </div>
+          <div class="rule-card">
+            <strong style="color:#f59e0b;">🎮 Spiele-Punkte</strong>
+            Minispiele haben ein eigenes Punktesystem – getrennt vom Haushalt.
+          </div>
+          <div class="rule-card">
+            <strong style="color:#7c3aed;">🪙 Credits</strong>
+            Haushaltsaufgaben bringen 2–7 Credits. Im Spiele-Tab kannst du Joker, Hinweise und Doppel-Punkte kaufen.
+          </div>
+          <div class="rule-card">
+            <strong style="color:#ec4899;">🎁 Preise</strong>
+            Am Wochenende den Gewinner belohnen: Film aussuchen, Extra-Nachtisch, Spielzeit …
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="footer-note">Haushalts-Helden · Viel Spaß! ✨</p>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_TASKS = [
+      { id: 1, name: "Müll rausbringen", points: 8 },
+      { id: 2, name: "Staubsaugen", points: 15 },
+      { id: 3, name: "Geschirrspüler einräumen", points: 10 },
+      { id: 4, name: "Geschirrspüler ausräumen", points: 10 },
+      { id: 5, name: "Wäsche helfen", points: 12 },
+      { id: 6, name: "Spielzeug aufräumen", points: 10 },
+      { id: 7, name: "Bett machen", points: 8 },
+      { id: 8, name: "Bad putzen helfen", points: 18 },
+      { id: 9, name: "Küche aufräumen", points: 15 },
+      { id: 10, name: "Tisch decken", points: 6 },
+      { id: 11, name: "Tisch abräumen", points: 6 },
+      { id: 12, name: "Boden wischen", points: 14 }
+    ];
+
+    let state = {
+      members: [],
+      tasks: [...DEFAULT_TASKS],
+      log: [],
+      nextMemberId: 1,
+      nextTaskId: 13,
+      highscores: {
+        stars: null,   // { name, score, date }
+        tap: null,
+        react: null,
+        simon: null,
+        memory: null
+      }
+    };
+
+    // ===== SOUNDS (Web Audio API) =====
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function getAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type, volume, when) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudio();
+        const t0 = (when || 0) + ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(volume || 0.15, t0 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + duration + 0.02);
+      } catch (e) {}
+    }
+
+    function sfxClick() {
+      playTone(600, 0.06, "square", 0.06);
+    }
+    function sfxFlip() {
+      playTone(420, 0.08, "triangle", 0.08);
+      playTone(640, 0.08, "triangle", 0.05, 0.04);
+    }
+    function sfxMatch() {
+      playTone(523, 0.12, "sine", 0.12);
+      playTone(659, 0.12, "sine", 0.12, 0.1);
+      playTone(784, 0.18, "sine", 0.12, 0.2);
+    }
+    function sfxWrong() {
+      playTone(220, 0.15, "sawtooth", 0.08);
+      playTone(180, 0.2, "sawtooth", 0.06, 0.12);
+    }
+    function sfxWin() {
+      const notes = [523, 659, 784, 1046];
+      notes.forEach((n, i) => playTone(n, 0.2, "sine", 0.14, i * 0.12));
+    }
+    function sfxPoints() {
+      playTone(880, 0.1, "sine", 0.12);
+      playTone(1175, 0.15, "sine", 0.12, 0.1);
+    }
+    function sfxMove() {
+      playTone(360, 0.05, "square", 0.05);
+    }
+    function sfxFound() {
+      playTone(700, 0.1, "triangle", 0.12);
+      playTone(900, 0.15, "triangle", 0.12, 0.08);
+    }
+    function sfxTeam() {
+      [523, 659, 784, 659, 880].forEach((n, i) => playTone(n, 0.15, "sine", 0.12, i * 0.1));
+    }
+    function sfxAdd() {
+      playTone(500, 0.08, "sine", 0.1);
+      playTone(750, 0.12, "sine", 0.1, 0.08);
+    }
+
+    // ===== HINTERGRUNDMUSIK =====
+    let bgmEnabled = false;
+    let bgmTimer = null;
+    let bgmStep = 0;
+
+    // Fröhliche, einfache Kinder-Melodie (C-Dur, loop)
+    // Noten: C D E G A G E D  |  C E G A G E D C
+    const BGM_MELODY = [
+      { f: 523.25, d: 0.28 }, // C5
+      { f: 587.33, d: 0.28 }, // D5
+      { f: 659.25, d: 0.28 }, // E5
+      { f: 783.99, d: 0.28 }, // G5
+      { f: 880.00, d: 0.28 }, // A5
+      { f: 783.99, d: 0.28 }, // G5
+      { f: 659.25, d: 0.28 }, // E5
+      { f: 587.33, d: 0.28 }, // D5
+      { f: 523.25, d: 0.28 }, // C5
+      { f: 659.25, d: 0.28 }, // E5
+      { f: 783.99, d: 0.28 }, // G5
+      { f: 880.00, d: 0.40 }, // A5
+      { f: 783.99, d: 0.28 }, // G5
+      { f: 659.25, d: 0.28 }, // E5
+      { f: 587.33, d: 0.28 }, // D5
+      { f: 523.25, d: 0.50 }, // C5
+    ];
+
+    // Leichter Bass (C3 / G2)
+    const BGM_BASS = [
+      130.81, 130.81, 196.00, 196.00,
+      130.81, 130.81, 196.00, 196.00,
+      130.81, 130.81, 196.00, 196.00,
+      130.81, 130.81, 196.00, 130.81
+    ];
+
+    function playBgmNote(freq, duration, volume, type) {
+      if (!bgmEnabled || !soundEnabled) return;
+      try {
+        const ctx = getAudio();
+        const t0 = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || "triangle";
+        osc.frequency.setValueAtTime(freq, t0);
+        gain.gain.setValueAtTime(0.0001, t0);
+        gain.gain.exponentialRampToValueAtTime(volume, t0 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration * 0.9);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t0);
+        osc.stop(t0 + duration);
+      } catch (e) {}
+    }
+
+    function bgmTick() {
+      if (!bgmEnabled || !soundEnabled) return;
+      const note = BGM_MELODY[bgmStep % BGM_MELODY.length];
+      const bass = BGM_BASS[bgmStep % BGM_BASS.length];
+      playBgmNote(note.f, note.d, 0.06, "triangle");
+      playBgmNote(bass, note.d, 0.035, "sine");
+      // leichte Offbeat-Perkussion
+      if (bgmStep % 2 === 0) {
+        playBgmNote(180, 0.05, 0.025, "square");
+      }
+      bgmStep++;
+      const nextDelay = Math.max(180, note.d * 1000 * 0.92);
+      bgmTimer = setTimeout(bgmTick, nextDelay);
+    }
+
+    function startBgm() {
+      if (bgmTimer) return;
+      bgmEnabled = true;
+      bgmStep = 0;
+      try { getAudio(); } catch(e) {}
+      bgmTick();
+      updateMusicBtn();
+    }
+
+    function stopBgm() {
+      bgmEnabled = false;
+      if (bgmTimer) {
+        clearTimeout(bgmTimer);
+        bgmTimer = null;
+      }
+      updateMusicBtn();
+    }
+
+    function toggleBgm() {
+      if (bgmEnabled) stopBgm();
+      else startBgm();
+    }
+
+    function updateMusicBtn() {
+      const btn = document.getElementById("musicToggleBtn");
+      if (btn) btn.textContent = bgmEnabled ? "🎵 Musik an" : "🎵 Musik aus";
+      const btn2 = document.getElementById("soundToggleBtn");
+      // wenn Sound aus, Musik auch stoppen
+      if (!soundEnabled && bgmEnabled) stopBgm();
+    }
+
+
+
+    // ===== GAMES STATE =====
+    let memoryCards = [];
+    let memoryFlipped = [];
+    let memoryMatched = 0;
+    let memoryLock = false;
+    let memoryWon = false;
+
+    let puzzleTiles = [];
+    let puzzleWon = false;
+
+    let findHeroIndex = -1;
+    let findWon = false;
+    let findRound = 0;
+
+    const MEMORY_EMOJIS = ["🦸","🦹","🦇","⚡","🛡️","🌟","🦸‍♀️","🦊"];
+    const PUZZLE_EMOJIS = ["🦸","⚡","🛡️","🌟","🦇","💪","🏠","✨",""];
+    const FIND_DISTRACTORS = ["🐶","🐱","🦊","🐸","🦄","🐙","🦋","🌈","⭐","🍎","🎈","🚀","🧸","🎸","🍕"];
+
+
+    // ===== PIN-SCHUTZ =====
+    const PIN_SALT = "haushalts-helden-pin-v2";
+    let pinUnlocked = false;
+
+    async function hashPin(pin) {
+      const data = new TextEncoder().encode(pin + PIN_SALT);
+      const buf = await crypto.subtle.digest("SHA-256", data);
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function getPinHash() {
+      return localStorage.getItem("haushaltsHeldenPinHash") || null;
+    }
+
+    function isSessionUnlocked() {
+      return sessionStorage.getItem("haushaltsHeldenUnlocked") === "1";
+    }
+
+    function setSessionUnlocked() {
+      sessionStorage.setItem("haushaltsHeldenUnlocked", "1");
+      pinUnlocked = true;
+    }
+
+    function showLock() {
+      const lock = document.getElementById("lockScreen");
+      const app = document.getElementById("appContent");
+      if (lock) lock.classList.remove("hidden");
+      if (app) app.classList.add("app-locked");
+      const input = document.getElementById("pinInput");
+      if (input) { input.value = ""; setTimeout(() => input.focus(), 100); }
+    }
+
+    function hideLock() {
+      const lock = document.getElementById("lockScreen");
+      const app = document.getElementById("appContent");
+      if (lock) lock.classList.add("hidden");
+      if (app) app.classList.remove("app-locked");
+      setSessionUnlocked();
+      renderAll();
+      updatePinUI();
+    }
+
+    async function handlePinSubmit() {
+      const input = document.getElementById("pinInput");
+      const pin = (input && input.value || "").trim();
+      const stored = getPinHash();
+      const btn = document.getElementById("pinSubmitBtn");
+      if (btn) { btn.disabled = true; btn.textContent = "Prüfe…"; }
+      try {
+        if (!stored) {
+          if (pin.length < 4) { showToast("PIN mind. 4 Zeichen"); return; }
+          const h = await hashPin(pin);
+          localStorage.setItem("haushaltsHeldenPinHash", h);
+          showToast("PIN gesetzt 🔐");
+          hideLock();
+          return;
+        }
+        const h = await hashPin(pin);
+        if (h === stored) {
+          hideLock();
+        } else {
+          showToast("Falscher PIN");
+          if (input) { input.value = ""; input.focus(); }
+        }
+      } catch (e) {
+        showToast("PIN-Fehler");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "Entsperren"; }
+      }
+    }
+
+    async function setPin() {
+      const a = (document.getElementById("newPin").value || "").trim();
+      const b = (document.getElementById("newPinConfirm").value || "").trim();
+      if (a.length < 4 || a.length > 8) return showToast("PIN muss 4–8 Zeichen haben");
+      if (a !== b) return showToast("PINs stimmen nicht überein");
+      try {
+        const h = await hashPin(a);
+        localStorage.setItem("haushaltsHeldenPinHash", h);
+        localStorage.removeItem("haushaltsHeldenPin");
+        document.getElementById("newPin").value = "";
+        document.getElementById("newPinConfirm").value = "";
+        updatePinUI();
+        sfxAdd();
+        showToast("PIN gespeichert 🔐");
+      } catch (e) {
+        showToast("Konnte PIN nicht speichern");
+      }
+    }
+
+    function removePin() {
+      if (!confirm("PIN wirklich entfernen?")) return;
+      localStorage.removeItem("haushaltsHeldenPinHash");
+      localStorage.removeItem("haushaltsHeldenPin");
+      updatePinUI();
+      showToast("PIN entfernt");
+    }
+
+    function updatePinUI() {
+      const has = !!getPinHash();
+      const st = document.getElementById("pinStatusText");
+      const setup = document.getElementById("pinSetupBox");
+      const rem = document.getElementById("pinRemoveBox");
+      if (st) st.textContent = has
+        ? "PIN ist aktiv (SHA-256 verschlüsselt). Beim Öffnen wird er abgefragt."
+        : "Kein PIN gesetzt – die App ist offen.";
+      if (setup) setup.style.display = has ? "none" : "block";
+      if (rem) rem.style.display = has ? "block" : "none";
+    }
+
+    function load() {
+      const raw = localStorage.getItem("haushaltsHelden");
+      if (raw) { try { state = JSON.parse(raw); } catch(e) {} }
+      state.members.forEach(m => {
+        if (typeof m.gamePoints !== "number") m.gamePoints = 0;
+        if (typeof m.credits !== "number") m.credits = 0;
+        if (!m.boosts) m.boosts = { joker: 0, double: 0, reactBoost: 0, hint: 0 };
+        ["joker","double","reactBoost","hint"].forEach(k => { if (typeof m.boosts[k] !== "number") m.boosts[k] = 0; });
+      });
+      if (!state.highscores) {
+        state.highscores = { stars: null, tap: null, react: null, simon: null, memory: null };
+      }
+    }
+    function save() { localStorage.setItem("haushaltsHelden", JSON.stringify(state)); }
+
+    function exportData() {
+      const data = { version: 1, exportedAt: new Date().toISOString(), state };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "haushalts-helden-" + todayStr() + ".json"; a.click();
+      URL.revokeObjectURL(url);
+      showToast("Gespeichert! ⬇️");
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (!data.state || !Array.isArray(data.state.members)) throw new Error("x");
+          if (!confirm("Import überschreibt die aktuellen Daten. Weiter?")) { event.target.value = ""; return; }
+          state = data.state; save(); renderAll(); showToast("Importiert! 🎉");
+        } catch(err) { showToast("Datei nicht lesbar"); }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function todayStr() { return new Date().toISOString().slice(0, 10); }
+    function weekStart() {
+      const d = new Date();
+      const day = d.getDay();
+      const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+      return new Date(d.setDate(diff)).toISOString().slice(0, 10);
+    }
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg; t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function addMember() {
+      const input = document.getElementById("newMemberName");
+      const name = input.value.trim();
+      if (!name) return showToast("Bitte einen Namen eingeben");
+      if (state.members.some(m => m.name.toLowerCase() === name.toLowerCase())) return showToast("Der Name ist schon da");
+      state.members.push({ id: state.nextMemberId++, name, totalPoints: 0, weekPoints: 0, gamePoints: 0, credits: 0, boosts: { joker: 0, double: 0, reactBoost: 0, hint: 0 }, lastActive: null, streak: 0 });
+      input.value = ""; save(); renderAll(); sfxAdd(); showToast("Willkommen, " + name + "! 🦸");
+    }
+    function removeMember(id) {
+      if (!confirm("Diesen Helden entfernen?")) return;
+      state.members = state.members.filter(m => m.id !== id); save(); renderAll();
+    }
+    function addTask() {
+      const name = document.getElementById("newTaskName").value.trim();
+      const points = parseInt(document.getElementById("newTaskPoints").value) || 10;
+      if (!name) return showToast("Bitte Aufgabe eingeben");
+      state.tasks.push({ id: state.nextTaskId++, name, points });
+      document.getElementById("newTaskName").value = "";
+      document.getElementById("newTaskPoints").value = 10;
+      save(); renderAll(); showToast("Aufgabe gespeichert! ✅");
+    }
+    function removeTask(id) {
+      if (!confirm("Aufgabe löschen?")) return;
+      state.tasks = state.tasks.filter(t => t.id !== id); save(); renderAll();
+    }
+
+    function completeTask() {
+      const memberId = parseInt(document.getElementById("selectMember").value);
+      const taskId = parseInt(document.getElementById("selectTask").value);
+      const member = state.members.find(m => m.id === memberId);
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!member || !task) return showToast("Bitte Held und Aufgabe wählen");
+
+      const today = todayStr();
+      let streakBonus = 0;
+      if (member.lastActive) {
+        const diffDays = Math.round((new Date(today) - new Date(member.lastActive)) / 86400000);
+        if (diffDays === 1) member.streak += 1;
+        else if (diffDays > 1) member.streak = 1;
+      } else member.streak = 1;
+      member.lastActive = today;
+      if (member.streak >= 5) streakBonus = 5;
+      else if (member.streak >= 3) streakBonus = 2;
+
+      const pointsEarned = task.points + streakBonus;
+      member.totalPoints += pointsEarned;
+      member.weekPoints += pointsEarned;
+      // Credits für Minispiele – großzügiger
+      if (typeof member.credits !== "number") member.credits = 0;
+      let creditsEarned = 2;                 // Basis
+      if (task.points >= 10) creditsEarned = 3;
+      if (task.points >= 15) creditsEarned = 4;
+      if (task.points >= 20) creditsEarned = 5;
+      if (streakBonus >= 2) creditsEarned += 1;  // ab 3-Tage-Streak
+      if (streakBonus >= 5) creditsEarned += 1;  // ab 5-Tage-Streak extra
+      member.credits += creditsEarned;
+      state.log.unshift({ time: new Date().toISOString(), memberName: member.name, taskName: task.name, points: pointsEarned, streakBonus });
+      if (state.log.length > 100) state.log.pop();
+      checkTeamBonus(); save(); renderAll();
+      let msg = "+" + pointsEarned + " für " + member.name + "! ⭐ +" + creditsEarned + " Credit" + (creditsEarned>1?"s":"");
+      if (streakBonus) msg += " · Streak +" + streakBonus;
+      sfxPoints();
+      showToast(msg);
+    }
+
+    function checkTeamBonus() {
+      if (state.members.length < 2) return;
+      const today = todayStr();
+      const activeToday = new Set(state.log.filter(l => l.time.startsWith(today) && l.taskName !== "Team-Bonus").map(l => l.memberName));
+      if (!state.members.every(m => activeToday.has(m.name))) return;
+      if (state.log.some(l => l.time.startsWith(today) && l.taskName === "Team-Bonus")) return;
+      state.members.forEach(m => {
+        m.totalPoints += 5;
+        m.weekPoints += 5;
+        if (typeof m.credits !== "number") m.credits = 0;
+        m.credits += 2; // Team-Bonus: +2 Credits für alle
+      });
+      state.log.unshift({ time: new Date().toISOString(), memberName: "Alle", taskName: "Team-Bonus", points: 5, streakBonus: 0 });
+      sfxTeam(); showToast("🎉 Team-Bonus! +5 Punkte & +2 Credits für alle");
+    }
+
+    // ===== GAMES =====
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById("soundToggleBtn");
+      if (btn) btn.textContent = soundEnabled ? "🔊 Sound an" : "🔇 Sound aus";
+      if (!soundEnabled) stopBgm();
+      else sfxClick();
+      updateMusicBtn();
+    }
+
+    function backToGameMenu() {
+      reactActive = false;
+      starsActive = false;
+      tapActive = false;
+      if (typeof reactTimer !== "undefined" && reactTimer) clearTimeout(reactTimer);
+      if (typeof starsTimer !== "undefined" && starsTimer) clearInterval(starsTimer);
+      if (typeof starsSpawn !== "undefined" && starsSpawn) clearInterval(starsSpawn);
+      if (typeof tapTimer !== "undefined" && tapTimer) clearInterval(tapTimer);
+      document.querySelectorAll(".game-screen").forEach(s => s.classList.remove("active"));
+      document.getElementById("gameMenu").style.display = "block";
+      renderGameLeaderboard();
+      renderHighscores();
+    }
+
+    function showGame(id) {
+      document.getElementById("gameMenu").style.display = "none";
+      document.querySelectorAll(".game-screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function fillRewardSelects() {
+      ["memoryRewardMember","puzzleRewardMember","findRewardMember","reactRewardMember","simonRewardMember","starsRewardMember","tapRewardMember","shopMember"].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        const prev = sel.value;
+        sel.innerHTML = state.members.length
+          ? state.members.map(m => '<option value="'+m.id+'">'+m.name+'</option>').join("")
+          : '<option value="">Zuerst Familie anlegen</option>';
+        if (prev) sel.value = prev;
+      });
+      updateShopUI();
+    }
+
+    function getShopMember() {
+      const id = parseInt(document.getElementById("shopMember") && document.getElementById("shopMember").value);
+      return state.members.find(m => m.id === id) || null;
+    }
+
+    function ensureBoosts(m) {
+      if (!m.boosts) m.boosts = { joker: 0, double: 0, reactBoost: 0, hint: 0 };
+      if (typeof m.credits !== "number") m.credits = 0;
+      return m;
+    }
+
+    function updateShopUI() {
+      const m = getShopMember();
+      const cred = document.getElementById("shopCredits");
+      const inv = document.getElementById("shopInventory");
+      if (!cred) return;
+      if (!m) {
+        cred.textContent = "Credits: –";
+        if (inv) inv.textContent = "";
+        return;
+      }
+      ensureBoosts(m);
+      cred.textContent = "Credits: " + m.credits + " 🪙";
+      if (inv) {
+        inv.innerHTML = "Inventar: 🃏 " + m.boosts.joker + " · 🌟 " + m.boosts.double +
+          " · ⚡ " + m.boosts.reactBoost + " · 🔍 " + m.boosts.hint;
+      }
+    }
+
+    function buyBoost(type, cost) {
+      const m = getShopMember();
+      if (!m) return showToast("Bitte Helden wählen");
+      ensureBoosts(m);
+      if (m.credits < cost) return showToast("Nicht genug Credits – erst Aufgaben erledigen!");
+      m.credits -= cost;
+      m.boosts[type] = (m.boosts[type] || 0) + 1;
+      save();
+      updateShopUI();
+      renderAll();
+      sfxAdd();
+      showToast("Gekauft! 🛒");
+    }
+
+    // Aktiver Spieler für Boost-Nutzung in Spielen (Shop-Auswahl)
+    function getActivePlayer() {
+      return getShopMember() || state.members[0] || null;
+    }
+
+    function useMemoryJoker() {
+      const m = getActivePlayer();
+      if (!m) return showToast("Zuerst Familie & Shop-Held wählen");
+      ensureBoosts(m);
+      if (m.boosts.joker < 1) return showToast("Kein Joker – im Shop kaufen!");
+      if (typeof memoryWon !== "undefined" && memoryWon) return;
+      // Finde ein noch nicht gematchtes Paar und decke es auf
+      const unmatched = {};
+      memoryCards.forEach((c, i) => {
+        if (!c.matched) {
+          if (!unmatched[c.emoji]) unmatched[c.emoji] = [];
+          unmatched[c.emoji].push(i);
+        }
+      });
+      const pair = Object.values(unmatched).find(arr => arr.length >= 2);
+      if (!pair) return showToast("Keine Paare mehr übrig");
+      m.boosts.joker -= 1;
+      memoryCards[pair[0]].matched = true;
+      memoryCards[pair[0]].flipped = true;
+      memoryCards[pair[1]].matched = true;
+      memoryCards[pair[1]].flipped = true;
+      memoryMatched++;
+      memoryFlipped = [];
+      memoryLock = false;
+      sfxMatch();
+      renderMemory();
+      document.getElementById("memoryStatus").textContent = "Paare: " + memoryMatched + " / 6 · Joker genutzt!";
+      save(); updateShopUI();
+      if (memoryMatched >= 6) {
+        memoryWon = true;
+        sfxWin();
+        document.getElementById("memoryStatus").textContent = "🎉 Alle Paare gefunden!";
+        document.getElementById("memoryReward").classList.add("show");
+        recordHighscore("memory", 6, "6 Paare");
+      }
+    }
+
+    function useFindHint() {
+      const m = getActivePlayer();
+      if (!m) return showToast("Zuerst Familie & Shop-Held wählen");
+      ensureBoosts(m);
+      if (m.boosts.hint < 1) return showToast("Kein Hinweis – im Shop kaufen!");
+      if (findWon) return;
+      m.boosts.hint -= 1;
+      save(); updateShopUI();
+      const cells = document.querySelectorAll("#findGrid .find-cell");
+      if (cells[findHeroIndex]) {
+        cells[findHeroIndex].style.borderColor = "#7c3aed";
+        cells[findHeroIndex].style.boxShadow = "0 0 0 4px rgba(124,58,237,0.35)";
+        sfxFlip();
+        document.getElementById("findStatus").textContent = "Hinweis: Der Held leuchtet kurz! 🔍";
+        setTimeout(() => {
+          if (cells[findHeroIndex]) {
+            cells[findHeroIndex].style.borderColor = "";
+            cells[findHeroIndex].style.boxShadow = "";
+          }
+        }, 1200);
+      }
+    }
+
+
+    function claimReward(game) {
+      const map = {
+        memory: { sel: "memoryRewardMember", pts: 3, name: "Memory (Spiel)" },
+        puzzle: { sel: "puzzleRewardMember", pts: 3, name: "Puzzle (Spiel)" },
+        find:   { sel: "findRewardMember",   pts: 2, name: "Finde-Held (Spiel)" },
+        react:  { sel: "reactRewardMember",  pts: 4, name: "Blitz-Reaktion (Spiel)" },
+        simon:  { sel: "simonRewardMember",  pts: 5, name: "Merke-Reihenfolge (Spiel)" },
+        stars:  { sel: "starsRewardMember",  pts: 3, name: "Sternenregen (Spiel)" },
+        tap:    { sel: "tapRewardMember",    pts: 3, name: "Power-Tap (Spiel)" }
+      };
+      const g = map[game];
+      if (!g) return;
+      const memberId = parseInt(document.getElementById(g.sel).value);
+      const member = state.members.find(m => m.id === memberId);
+      if (!member) return showToast("Bitte einen Helden wählen");
+      if (typeof member.gamePoints !== "number") member.gamePoints = 0;
+      ensureBoosts(member);
+      let pts = (window._pendingGamePts && window._pendingGamePts[game]) ? window._pendingGamePts[game] : g.pts;
+      if (window._pendingGamePts) delete window._pendingGamePts[game];
+      let doubled = false;
+      if (member.boosts.double > 0) {
+        member.boosts.double -= 1;
+        pts *= 2;
+        doubled = true;
+      }
+      member.gamePoints += pts;
+      state.log.unshift({
+        time: new Date().toISOString(),
+        memberName: member.name,
+        taskName: g.name + (doubled ? " x2" : ""),
+        points: pts,
+        streakBonus: 0,
+        isGame: true
+      });
+      save(); renderAll();
+      document.getElementById(game + "Reward").classList.remove("show");
+      sfxPoints();
+      showToast("+" + pts + " Spiele-Punkte für " + member.name + "!" + (doubled ? " 🌟x2" : " 🎮"));
+    }
+
+    // --- Memory ---
+    function startMemory() {
+      showGame("memoryScreen");
+      memoryWon = false;
+      memoryMatched = 0;
+      memoryFlipped = [];
+      memoryLock = false;
+      document.getElementById("memoryReward").classList.remove("show");
+      document.getElementById("memoryStatus").textContent = "Finde alle Paare!";
+      const pairCount = 6;
+      const chosen = MEMORY_EMOJIS.slice(0, pairCount);
+      memoryCards = shuffle([...chosen, ...chosen]).map((emoji, i) => ({ id: i, emoji, flipped: false, matched: false }));
+      renderMemory();
+      fillRewardSelects();
+    }
+
+    function renderMemory() {
+      const grid = document.getElementById("memoryGrid");
+      grid.innerHTML = memoryCards.map((c, i) => {
+        let cls = "mem-card";
+        if (c.matched) cls += " matched";
+        else if (c.flipped) cls += " flipped";
+        const content = (c.flipped || c.matched) ? c.emoji : "❓";
+        return '<div class="'+cls+'" onclick="flipMemory('+i+')">' + content + '</div>';
+      }).join("");
+    }
+
+    function flipMemory(i) {
+      if (memoryLock || memoryWon) return;
+      const card = memoryCards[i];
+      if (card.flipped || card.matched) return;
+      card.flipped = true;
+      memoryFlipped.push(i);
+      sfxFlip();
+      renderMemory();
+      if (memoryFlipped.length === 2) {
+        memoryLock = true;
+        const [a, b] = memoryFlipped;
+        if (memoryCards[a].emoji === memoryCards[b].emoji) {
+          memoryCards[a].matched = true;
+          memoryCards[b].matched = true;
+          memoryMatched++;
+          memoryFlipped = [];
+          memoryLock = false;
+          sfxMatch();
+          renderMemory();
+          document.getElementById("memoryStatus").textContent = "Paare: " + memoryMatched + " / 6";
+          if (memoryMatched === 6) {
+            memoryWon = true;
+            sfxWin();
+            document.getElementById("memoryStatus").textContent = "🎉 Alle Paare gefunden!";
+            document.getElementById("memoryReward").classList.add("show");
+            recordHighscore("memory", 6, "6 Paare");
+          }
+        } else {
+          sfxWrong();
+          setTimeout(() => {
+            memoryCards[a].flipped = false;
+            memoryCards[b].flipped = false;
+            memoryFlipped = [];
+            memoryLock = false;
+            renderMemory();
+          }, 700);
+        }
+      }
+    }
+
+    // --- Puzzle ---
+    function startPuzzle() {
+      showGame("puzzleScreen");
+      puzzleWon = false;
+      document.getElementById("puzzleReward").classList.remove("show");
+      document.getElementById("puzzleStatus").textContent = "Schiebe die Kacheln – 🦸 gehört nach oben links!";
+      // Goal: 🦸 ⚡ 🛡️ / 🌟 🦇 💪 / 🏠 ✨ [empty]
+      puzzleTiles = shuffle([...PUZZLE_EMOJIS]);
+      // Ensure solvable-ish: just shuffle until not already solved
+      let tries = 0;
+      while (isPuzzleSolved() && tries < 20) { puzzleTiles = shuffle([...PUZZLE_EMOJIS]); tries++; }
+      renderPuzzle();
+      fillRewardSelects();
+    }
+
+    function isPuzzleSolved() {
+      const goal = ["🦸","⚡","🛡️","🌟","🦇","💪","🏠","✨",""];
+      return puzzleTiles.every((t, i) => t === goal[i]);
+    }
+
+    function renderPuzzle() {
+      const grid = document.getElementById("puzzleGrid");
+      grid.innerHTML = puzzleTiles.map((t, i) => {
+        const cls = t === "" ? "puzzle-tile empty" : "puzzle-tile";
+        return '<div class="'+cls+'" onclick="movePuzzle('+i+')">' + t + '</div>';
+      }).join("");
+    }
+
+    function movePuzzle(i) {
+      if (puzzleWon) return;
+      const empty = puzzleTiles.indexOf("");
+      const row = Math.floor(i / 3), col = i % 3;
+      const er = Math.floor(empty / 3), ec = empty % 3;
+      if (Math.abs(row - er) + Math.abs(col - ec) !== 1) return;
+      puzzleTiles[empty] = puzzleTiles[i];
+      puzzleTiles[i] = "";
+      sfxMove();
+      renderPuzzle();
+      if (isPuzzleSolved()) {
+        puzzleWon = true;
+        sfxWin();
+        document.getElementById("puzzleStatus").textContent = "🎉 Puzzle gelöst!";
+        document.getElementById("puzzleReward").classList.add("show");
+      }
+    }
+
+    // --- Find the hero ---
+    function startFind() {
+      showGame("findScreen");
+      findWon = false;
+      findRound = 0;
+      document.getElementById("findReward").classList.remove("show");
+      nextFindRound();
+      fillRewardSelects();
+    }
+
+    function nextFindRound() {
+      findRound++;
+      document.getElementById("findStatus").textContent = "Runde " + findRound + " – Tippe auf den Superhelden! 🦸";
+      const cells = 12;
+      findHeroIndex = Math.floor(Math.random() * cells);
+      const distractors = shuffle([...FIND_DISTRACTORS]).slice(0, cells - 1);
+      let di = 0;
+      const grid = document.getElementById("findGrid");
+      grid.innerHTML = "";
+      for (let i = 0; i < cells; i++) {
+        const emoji = i === findHeroIndex ? "🦸" : distractors[di++];
+        const div = document.createElement("div");
+        div.className = "find-cell";
+        div.textContent = emoji;
+        div.onclick = () => checkFind(i, div);
+        grid.appendChild(div);
+      }
+    }
+
+    function checkFind(i, el) {
+      if (findWon) return;
+      if (i === findHeroIndex) {
+        el.classList.add("correct");
+        sfxFound();
+        if (findRound >= 3) {
+          findWon = true;
+          sfxWin();
+          document.getElementById("findStatus").textContent = "🎉 Super gefunden!";
+          document.getElementById("findReward").classList.add("show");
+        } else {
+          document.getElementById("findStatus").textContent = "Richtig! Nächste Runde…";
+          setTimeout(nextFindRound, 600);
+        }
+      } else {
+        el.classList.add("wrong");
+        sfxWrong();
+        setTimeout(() => el.classList.remove("wrong"), 400);
+        document.getElementById("findStatus").textContent = "Nicht der Held – nochmal! 🔍";
+      }
+    }
+
+
+    // --- Blitz-Reaktion ---
+    let reactHits = 0;
+    let reactTarget = 8;
+    let reactTimer = null;
+    let reactActive = false;
+    let reactWon = false;
+    let reactCanTap = false;
+
+    function startReact() {
+      showGame("reactScreen");
+      reactHits = 0;
+      reactWon = false;
+      reactActive = true;
+      reactCanTap = false;
+      document.getElementById("reactReward").classList.remove("show");
+      document.getElementById("reactScore").textContent = "Treffer: 0 / " + reactTarget;
+      document.getElementById("reactStatus").textContent = "Gleich geht's los…";
+      const hero = document.getElementById("reactHero");
+      hero.style.display = "none";
+      hero.onclick = onReactTap;
+      fillRewardSelects();
+      if (reactTimer) clearTimeout(reactTimer);
+      reactTimer = setTimeout(spawnReactHero, 800 + Math.random() * 700);
+    }
+
+    function spawnReactHero() {
+      if (!reactActive || reactWon) return;
+      const arena = document.getElementById("reactArena");
+      const hero = document.getElementById("reactHero");
+      const size = 48;
+      const maxX = Math.max(20, arena.clientWidth - size - 10);
+      const maxY = Math.max(20, arena.clientHeight - size - 10);
+      hero.style.left = (10 + Math.random() * maxX) + "px";
+      hero.style.top = (10 + Math.random() * maxY) + "px";
+      hero.style.display = "block";
+      reactCanTap = true;
+      document.getElementById("reactStatus").textContent = "JETZT tippen! ⚡";
+      let visibleMs = 900 + Math.random() * 500;
+      const player = getActivePlayer();
+      if (player) {
+        ensureBoosts(player);
+        if (player.boosts.reactBoost > 0) {
+          player.boosts.reactBoost -= 1;
+          visibleMs += 700;
+          save(); updateShopUI();
+          document.getElementById("reactStatus").textContent = "JETZT tippen! ⚡ (Boost aktiv)";
+        }
+      }
+      reactTimer = setTimeout(() => {
+        if (!reactActive || reactWon) return;
+        hero.style.display = "none";
+        reactCanTap = false;
+        document.getElementById("reactStatus").textContent = "Zu langsam – nächste Chance…";
+        sfxWrong();
+        reactTimer = setTimeout(spawnReactHero, 600 + Math.random() * 900);
+      }, visibleMs);
+    }
+
+    function onReactTap() {
+      if (!reactCanTap || reactWon || !reactActive) return;
+      reactCanTap = false;
+      clearTimeout(reactTimer);
+      document.getElementById("reactHero").style.display = "none";
+      reactHits++;
+      sfxFound();
+      document.getElementById("reactScore").textContent = "Treffer: " + reactHits + " / " + reactTarget;
+      if (reactHits >= reactTarget) {
+        reactWon = true;
+        reactActive = false;
+        sfxWin();
+        document.getElementById("reactStatus").textContent = "🎉 Alle Treffer gelandet!";
+        document.getElementById("reactReward").classList.add("show");
+        recordHighscore("react", reactHits, reactHits + " Treffer");
+      } else {
+        document.getElementById("reactStatus").textContent = "Super! Weiter…";
+        reactTimer = setTimeout(spawnReactHero, 500 + Math.random() * 700);
+      }
+    }
+
+    // --- Simon ---
+    let simonSeq = [];
+    let simonInput = [];
+    let simonPlaying = false;
+    let simonWon = false;
+    let simonLevel = 1;
+    const SIMON_COLORS = ["#a78bfa", "#fbbf24", "#34d399", "#f472b6"];
+    const SIMON_BASE = ["#ede9fe", "#fef3c7", "#d1fae5", "#fce7f3"];
+
+    function startSimon() {
+      showGame("simonScreen");
+      simonSeq = [];
+      simonInput = [];
+      simonPlaying = false;
+      simonWon = false;
+      simonLevel = 1;
+      document.getElementById("simonReward").classList.remove("show");
+      document.getElementById("simonLevel").textContent = "Level 1";
+      document.getElementById("simonStatus").textContent = "Schau genau zu!";
+      document.querySelectorAll(".simon-btn").forEach(btn => {
+        btn.onclick = () => simonPress(parseInt(btn.dataset.i));
+      });
+      fillRewardSelects();
+      setTimeout(() => simonNextRound(), 600);
+    }
+
+    function simonNextRound() {
+      simonInput = [];
+      simonSeq.push(Math.floor(Math.random() * 4));
+      simonLevel = simonSeq.length;
+      document.getElementById("simonLevel").textContent = "Level " + simonLevel;
+      document.getElementById("simonStatus").textContent = "Merken…";
+      simonPlaying = true;
+      playSimonSequence(0);
+    }
+
+    function playSimonSequence(idx) {
+      if (idx >= simonSeq.length) {
+        simonPlaying = false;
+        document.getElementById("simonStatus").textContent = "Du bist dran!";
+        return;
+      }
+      const i = simonSeq[idx];
+      flashSimon(i);
+      setTimeout(() => playSimonSequence(idx + 1), 550);
+    }
+
+    function flashSimon(i) {
+      const btns = document.querySelectorAll(".simon-btn");
+      const btn = btns[i];
+      if (!btn) return;
+      btn.style.background = SIMON_COLORS[i];
+      btn.style.transform = "scale(1.08)";
+      playTone(330 + i * 110, 0.18, "sine", 0.1);
+      setTimeout(() => {
+        btn.style.background = SIMON_BASE[i];
+        btn.style.transform = "scale(1)";
+      }, 320);
+    }
+
+    function simonPress(i) {
+      if (simonPlaying || simonWon) return;
+      flashSimon(i);
+      simonInput.push(i);
+      const pos = simonInput.length - 1;
+      if (simonInput[pos] !== simonSeq[pos]) {
+        sfxWrong();
+        document.getElementById("simonStatus").textContent = "Ups! Nochmal von vorn…";
+        simonSeq = [];
+        simonInput = [];
+        simonLevel = 1;
+        document.getElementById("simonLevel").textContent = "Level 1";
+        setTimeout(() => simonNextRound(), 900);
+        return;
+      }
+      if (simonInput.length === simonSeq.length) {
+        sfxMatch();
+        if (simonSeq.length >= 5) {
+          simonWon = true;
+          sfxWin();
+          document.getElementById("simonStatus").textContent = "🎉 Level 5 geschafft!";
+          document.getElementById("simonReward").classList.add("show");
+          if (recordHighscore("simon", simonSeq.length, "Level " + simonSeq.length)) {
+            document.getElementById("simonStatus").textContent = "🏅 Highscore! Level " + simonSeq.length;
+          }
+        } else {
+          document.getElementById("simonStatus").textContent = "Richtig! Nächstes Level…";
+          setTimeout(() => simonNextRound(), 700);
+        }
+      }
+    }
+
+
+    // --- Sternenregen ---
+    let starsActive = false;
+    let starsCaught = 0;
+    let starsTime = 20;
+    let starsTimer = null;
+    let starsSpawn = null;
+    let starsWon = false;
+
+    function startStars() {
+      showGame("starsScreen");
+      starsActive = true;
+      starsWon = false;
+      starsCaught = 0;
+      starsTime = 20;
+      document.getElementById("starsReward").classList.remove("show");
+      document.getElementById("starsStatus").textContent = "Fange die Sterne!";
+      document.getElementById("starsScore").textContent = "Sterne: 0 · Zeit: 20s";
+      const arena = document.getElementById("starsArena");
+      arena.innerHTML = "";
+      fillRewardSelects();
+      if (starsTimer) clearInterval(starsTimer);
+      if (starsSpawn) clearInterval(starsSpawn);
+      starsTimer = setInterval(() => {
+        if (!starsActive) return;
+        starsTime--;
+        document.getElementById("starsScore").textContent = "Sterne: " + starsCaught + " · Zeit: " + starsTime + "s";
+        if (starsTime <= 0) endStars();
+      }, 1000);
+      starsSpawn = setInterval(spawnStar, 450);
+      spawnStar();
+    }
+
+    function spawnStar() {
+      if (!starsActive || starsWon) return;
+      const arena = document.getElementById("starsArena");
+      if (!arena) return;
+      const star = document.createElement("div");
+      const isBomb = Math.random() < 0.18;
+      star.textContent = isBomb ? "💣" : "⭐";
+      star.style.cssText = "position:absolute;font-size:2rem;cursor:pointer;user-select:none;left:" +
+        (Math.random() * 85) + "%;top:-10%;transition:top 2.2s linear;z-index:2;";
+      arena.appendChild(star);
+      requestAnimationFrame(() => { star.style.top = "110%"; });
+      star.onclick = (e) => {
+        e.stopPropagation();
+        if (!starsActive || starsWon) return;
+        if (isBomb) {
+          starsCaught = Math.max(0, starsCaught - 2);
+          sfxWrong();
+          document.getElementById("starsStatus").textContent = "Bombe! −2 💥";
+        } else {
+          starsCaught++;
+          sfxFound();
+          document.getElementById("starsStatus").textContent = "⭐ +" + starsCaught;
+        }
+        document.getElementById("starsScore").textContent = "Sterne: " + starsCaught + " · Zeit: " + starsTime + "s";
+        star.remove();
+      };
+      setTimeout(() => { if (star.parentNode) star.remove(); }, 2400);
+    }
+
+    function endStars() {
+      starsActive = false;
+      starsWon = true;
+      clearInterval(starsTimer);
+      clearInterval(starsSpawn);
+      const arena = document.getElementById("starsArena");
+      if (arena) arena.querySelectorAll("div").forEach(d => d.remove());
+      // Punkte nach Leistung
+      let pts = 2;
+      if (starsCaught >= 8) pts = 3;
+      if (starsCaught >= 15) pts = 4;
+      if (starsCaught >= 22) pts = 5;
+      window._pendingGamePts = window._pendingGamePts || {};
+      window._pendingGamePts.stars = pts;
+      document.getElementById("starsStatus").textContent = "Zeit vorbei!";
+      document.getElementById("starsRewardText").textContent = "🎉 " + starsCaught + " Sterne! +" + pts + " Spiele-Punkte";
+      document.getElementById("starsReward").classList.add("show");
+      if (recordHighscore("stars", starsCaught, starsCaught + " ⭐")) {
+        document.getElementById("starsStatus").textContent = "🏅 Neuer Highscore! " + starsCaught + " Sterne";
+      }
+      sfxWin();
+      fillRewardSelects();
+    }
+
+    // --- Power-Tap ---
+    let tapActive = false;
+    let tapCount = 0;
+    let tapTime = 10;
+    let tapTimer = null;
+    let tapWon = false;
+
+    function startTap() {
+      showGame("tapScreen");
+      tapActive = false;
+      tapWon = false;
+      tapCount = 0;
+      tapTime = 10;
+      document.getElementById("tapReward").classList.remove("show");
+      document.getElementById("tapStatus").textContent = "Bereit? Tippe auf den Button zum Start!";
+      document.getElementById("tapScore").textContent = "Taps: 0 · Zeit: 10s";
+      document.getElementById("tapButton").textContent = "🦸 START";
+      fillRewardSelects();
+      if (tapTimer) clearInterval(tapTimer);
+    }
+
+    function doTap() {
+      if (tapWon) return;
+      if (!tapActive) {
+        // start
+        tapActive = true;
+        tapCount = 0;
+        tapTime = 10;
+        document.getElementById("tapButton").textContent = "🦸 TAP!";
+        document.getElementById("tapStatus").textContent = "Los! So schnell wie möglich!";
+        sfxClick();
+        tapTimer = setInterval(() => {
+          if (!tapActive) return;
+          tapTime--;
+          document.getElementById("tapScore").textContent = "Taps: " + tapCount + " · Zeit: " + tapTime + "s";
+          if (tapTime <= 0) endTap();
+        }, 1000);
+        return;
+      }
+      tapCount++;
+      if (tapCount % 5 === 0) sfxFlip();
+      document.getElementById("tapScore").textContent = "Taps: " + tapCount + " · Zeit: " + tapTime + "s";
+      const btn = document.getElementById("tapButton");
+      btn.style.transform = "scale(0.95)";
+      setTimeout(() => { btn.style.transform = "scale(1)"; }, 50);
+    }
+
+    function endTap() {
+      tapActive = false;
+      tapWon = true;
+      clearInterval(tapTimer);
+      let pts = 2;
+      if (tapCount >= 40) pts = 3;
+      if (tapCount >= 60) pts = 4;
+      if (tapCount >= 80) pts = 5;
+      window._pendingGamePts = window._pendingGamePts || {};
+      window._pendingGamePts.tap = pts;
+      document.getElementById("tapStatus").textContent = "Fertig! " + tapCount + " Taps";
+      document.getElementById("tapButton").textContent = "🦸 " + tapCount;
+      document.getElementById("tapRewardText").textContent = "🎉 " + tapCount + " Taps! +" + pts + " Spiele-Punkte";
+      document.getElementById("tapReward").classList.add("show");
+      if (recordHighscore("tap", tapCount, tapCount + " taps")) {
+        document.getElementById("tapStatus").textContent = "🏅 Neuer Highscore! " + tapCount + " Taps";
+      }
+      sfxWin();
+      fillRewardSelects();
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // ===== RENDER =====
+    function renderAll() {
+      renderLeaderboard(); renderMembers(); renderTasks();
+      renderSelects(); renderLog(); renderStats(); renderTeamBanner();
+      renderGameLeaderboard();
+      renderHighscores();
+      fillRewardSelects();
+    }
+
+    function renderGameLeaderboard() {
+      const htmlEmpty = '<li class="empty"><span class="big">🎮</span>Noch keine Spiele-Punkte</li>';
+      let html = htmlEmpty;
+      if (state.members.length) {
+        const sorted = [...state.members].sort((a, b) => (b.gamePoints || 0) - (a.gamePoints || 0));
+        html = sorted.map((m, i) => {
+          const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i + 1) + ".";
+          return '<li class="member-item"><span class="rank">'+medal+'</span><div class="info"><div class="name">'+m.name+'</div><div class="streak">Spiele-Punkte</div></div><div class="points-badge">'+(m.gamePoints||0)+'</div></li>';
+        }).join("");
+      }
+      ["gameLeaderboard", "dashboardGameBoard"].forEach(id => {
+        const list = document.getElementById(id);
+        if (list) list.innerHTML = html;
+      });
+    }
+
+    function recordHighscore(game, score, label) {
+      if (!state.highscores) state.highscores = {};
+      const player = getActivePlayer();
+      const name = player ? player.name : "Anonym";
+      const prev = state.highscores[game];
+      if (prev && prev.score >= score) return false;
+      state.highscores[game] = {
+        name: name,
+        score: score,
+        label: label || String(score),
+        date: new Date().toISOString()
+      };
+      save();
+      renderHighscores();
+      return true;
+    }
+
+    function renderHighscores() {
+      if (!state.highscores) state.highscores = {};
+      const games = [
+        { key: "stars", icon: "⭐", title: "Sternenregen" },
+        { key: "tap", icon: "👊", title: "Power-Tap" },
+        { key: "react", icon: "⚡", title: "Blitz-Reaktion" },
+        { key: "simon", icon: "🌈", title: "Merke-Reihenfolge" },
+        { key: "memory", icon: "🃏", title: "Memory" }
+      ];
+      const rows = games.map(g => {
+        const hs = state.highscores[g.key];
+        if (!hs) {
+          return '<li class="member-item"><span class="rank">'+g.icon+'</span><div class="info"><div class="name">'+g.title+'</div><div class="streak">Noch kein Highscore</div></div><div class="points-badge">–</div></li>';
+        }
+        return '<li class="member-item"><span class="rank">'+g.icon+'</span><div class="info"><div class="name">'+g.title+'</div><div class="streak">'+hs.name+'</div></div><div class="points-badge">'+hs.label+'</div></li>';
+      }).join("");
+      ["highscoreList", "dashboardHighscores"].forEach(id => {
+        const list = document.getElementById(id);
+        if (list) list.innerHTML = rows;
+      });
+    }
+
+    function renderLeaderboard() {
+      const list = document.getElementById("leaderboard");
+      if (!state.members.length) {
+        list.innerHTML = '<li class="empty"><span class="big">🦸</span>Noch keine Helden – unter „Familie“ hinzufügen!</li>';
+        return;
+      }
+      const sorted = [...state.members].sort((a, b) => b.totalPoints - a.totalPoints);
+      list.innerHTML = sorted.map((m, i) => {
+        const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : (i + 1) + ".";
+        const streakTxt = m.streak > 1 ? "🔥 " + m.streak + " Tage Streak!" : (m.streak === 1 ? "Heute schon aktiv" : "");
+        return '<li class="member-item"><span class="rank">'+medal+'</span><div class="info"><div class="name">'+m.name+'</div><div class="streak">'+streakTxt+'</div></div><div class="points-badge">'+m.totalPoints+'</div></li>';
+      }).join("");
+    }
+
+    function renderMembers() {
+      const list = document.getElementById("memberList");
+      if (!state.members.length) {
+        list.innerHTML = '<li class="empty"><span class="big">👋</span>Füge eure Namen hinzu!</li>';
+        return;
+      }
+      list.innerHTML = state.members.map(m =>
+        '<li class="member-item"><div class="info"><div class="name">'+m.name+'</div><div class="streak">Haushalt: '+m.totalPoints+' · Spiele: '+(m.gamePoints||0)+' · 🪙 '+(m.credits||0)+'</div></div><button class="action danger small" onclick="removeMember('+m.id+')">×</button></li>'
+      ).join("");
+    }
+
+    function renderTasks() {
+      document.getElementById("taskList").innerHTML = state.tasks.map(t =>
+        '<li class="task-item"><div class="info">'+t.name+'</div><span class="task-points">'+t.points+' Pkt</span><button class="action danger small" onclick="removeTask('+t.id+')">×</button></li>'
+      ).join("");
+    }
+
+    function renderSelects() {
+      const memSel = document.getElementById("selectMember");
+      const taskSel = document.getElementById("selectTask");
+      memSel.innerHTML = state.members.length
+        ? state.members.map(m => '<option value="'+m.id+'">'+m.name+'</option>').join("")
+        : '<option value="">Zuerst Familie anlegen</option>';
+      taskSel.innerHTML = state.tasks.map(t => '<option value="'+t.id+'">'+t.name+' ('+t.points+')</option>').join("");
+    }
+
+    function renderLog() {
+      const list = document.getElementById("logList");
+      if (!state.log.length) {
+        list.innerHTML = '<li class="empty"><span class="big">🌱</span>Noch keine Heldentaten</li>';
+        return;
+      }
+      list.innerHTML = state.log.slice(0, 25).map(l => {
+        const d = new Date(l.time);
+        const timeStr = d.toLocaleString("de-DE", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        const bonus = l.streakBonus ? ' <span style="color:#f59e0b">(+' + l.streakBonus + ')</span>' : "";
+        return '<li class="log-item"><div><strong>'+l.memberName+'</strong> → '+l.taskName+bonus+'<div class="time">'+timeStr+'</div></div><span class="points-badge">+'+l.points+'</span></li>';
+      }).join("");
+    }
+
+    function renderStats() {
+      const totalPoints = state.members.reduce((s, m) => s + m.totalPoints, 0);
+      const totalTasks = state.log.filter(l => l.taskName !== "Team-Bonus" && !l.taskName.includes("Bonus")).length;
+      const activeToday = new Set(state.log.filter(l => l.time.startsWith(todayStr()) && l.taskName !== "Team-Bonus").map(l => l.memberName)).size;
+      document.getElementById("statsRow").innerHTML =
+        '<div class="stat-box"><div class="value">'+state.members.length+'</div><div class="label">Helden</div></div>' +
+        '<div class="stat-box"><div class="value">'+totalTasks+'</div><div class="label">Erledigt</div></div>' +
+        '<div class="stat-box"><div class="value">'+totalPoints+'</div><div class="label">Punkte</div></div>' +
+        '<div class="stat-box"><div class="value">'+activeToday+'</div><div class="label">Heute</div></div>';
+    }
+
+    function renderTeamBanner() {
+      const banner = document.getElementById("teamBonusBanner");
+      if (state.members.length < 2) { banner.style.display = "none"; return; }
+      const today = todayStr();
+      const activeToday = new Set(state.log.filter(l => l.time.startsWith(today) && l.taskName !== "Team-Bonus").map(l => l.memberName));
+      banner.style.display = state.members.every(m => activeToday.has(m.name)) ? "block" : "none";
+    }
+
+    function clearLog() {
+      if (!confirm("Verlauf wirklich leeren?")) return;
+      state.log = []; save(); renderAll();
+    }
+    function resetAll() {
+      if (!confirm("Wirklich alles neu starten? Punkte gehen verloren!")) return;
+      state = { members: [], tasks: [...DEFAULT_TASKS], log: [], nextMemberId: 1, nextTaskId: 13 };
+      save(); renderAll(); showToast("Frisch gestartet! 🌱");
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        sfxClick();
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab !== "spiele") backToGameMenu();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    });
+
+    document.getElementById("newMemberName").addEventListener("keydown", e => {
+      if (e.key === "Enter") addMember();
+    });
+    document.addEventListener("change", e => {
+      if (e.target && e.target.id === "shopMember") updateShopUI();
+    });
+
+    // Audio beim ersten Tipp freigeben (iOS/Safari)
+    document.body.addEventListener("touchstart", function once() {
+      try { getAudio(); } catch(e) {}
+      document.body.removeEventListener("touchstart", once);
+    }, { passive: true });
+    document.body.addEventListener("click", function once() {
+      try { getAudio(); } catch(e) {}
+      document.body.removeEventListener("click", once);
+    });
+
+    load();
+
+    const currentWeek = weekStart();
+    const lastWeek = localStorage.getItem("haushaltsHeldenWeek");
+    if (lastWeek && lastWeek !== currentWeek) {
+      state.members.forEach(m => m.weekPoints = 0);
+      localStorage.setItem("haushaltsHeldenWeek", currentWeek);
+      save();
+    } else if (!lastWeek) {
+      localStorage.setItem("haushaltsHeldenWeek", currentWeek);
+    }
+
+    // PIN Enter
+    const pinInputEl = document.getElementById("pinInput");
+    if (pinInputEl) {
+      pinInputEl.addEventListener("keydown", e => {
+        if (e.key === "Enter") handlePinSubmit();
+      });
+    }
+
+    // Lock prüfen
+    (async function initPin() {
+      // Migration alter Klartext-PIN
+      const oldPlain = localStorage.getItem("haushaltsHeldenPin");
+      if (oldPlain && !getPinHash()) {
+        try {
+          const h = await hashPin(oldPlain);
+          localStorage.setItem("haushaltsHeldenPinHash", h);
+          localStorage.removeItem("haushaltsHeldenPin");
+        } catch (e) {}
+      }
+      updatePinUI();
+      if (getPinHash() && !isSessionUnlocked()) {
+        showLock();
+      } else {
+        pinUnlocked = true;
+        const lock = document.getElementById("lockScreen");
+        if (lock) lock.classList.add("hidden");
+        renderAll();
+      }
+    })();
+  </script>
+</body>
+</html>
